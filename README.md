@@ -96,7 +96,7 @@ player_color: string
 ## Home Assistant
 If you are using [Home Assistant](https://www.home-assistant.io), you can make automations to react to events happening within `kcapp` like the following
 
-### Leg Won Auomation Example
+### Leg Won Automation Example
 ```yaml
 alias: kcapp Leg Won
 description: "Automation to run when a leg is won in kcapp"
