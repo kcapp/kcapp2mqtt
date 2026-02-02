@@ -146,7 +146,7 @@ actions:
         data: {}
 ```
 
-### Set lights to winner
+### Set lights to color of winning player
 ```yaml
 alias: kcapp Set lights to winner color
 description: "Set the lights to the color of the winner"
