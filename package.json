@@ -1,0 +1,14 @@
+{
+  "name": "kcapp2mqtt",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "DEBUG=kcapp* node kcapp2mqtt",
+    "docker": "DEBUG=kcapp* node kcapp2mqtt"
+  },
+  "dependencies": {
+    "debug": "^4.4.0",
+    "kcapp-sio-client": "github:kcapp/kcapp-sio-client#4f298b816e01e689d219abd55a6d4548bc2352f4",
+    "mqtt": "^5.14.1",
+    "underscore": "^1.13.7"
+  }
+}

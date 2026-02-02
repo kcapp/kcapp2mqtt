@@ -1,0 +1,27 @@
+services: 
+  kcapp2mqtt:
+    container_name: kcapp2mqtt
+    image: kcapp/kcapp2mqtt:latest
+    restart: unless-stopped
+    environment:
+      KCAPP_HOST: ${KCAPP_HOST}
+      KCAPP_PORT: ${KCAPP_PORT}
+      KCAPP_PROTO: ${KCAPP_PROTO}
+      MQTT_HOST: ${MQTT_HOST} 
+      MQTT_PORT: ${MQTT_PORT}
+      MQTT_USERNAME: ${MQTT_USERNAME}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+
+#  # If you want to run mosquitto locally, uncomment the following lines
+#  mosquitto:
+#    # https://hub.docker.com/_/eclipse-mosquitto
+#    container_name: mosquitto
+#    image: eclipse-mosquitto:2.0.22
+#    restart: unless-stopped
+#    volumes:
+#      - ./mqtt:/mosquitto
+#      - ./mqtt/data:/mosquitto/data
+#      - ./mqtt/log:/mosquitto/log
+#    ports:
+#      - 1883:1883
+#      - 9001:9001
