@@ -26,7 +26,7 @@ mqttClient.on('connect', () => {
 });
 
 mqttClient.on('error', (err) => {
-    debug(`MQTT connection error: ${err.message}`);
+    debug(`MQTT connection error: ${err.code ? err.code + (err.message ? ' / ' : '') : ''}${err.message || ''}`);
     mqttClient.end();
     process.exit(1);
 });
@@ -47,20 +47,20 @@ function publish(topic, payload) {
     });
 }
 
-const kcapp = require('kcapp-sio-client/kcapp')(KCAPP_HOST, KCAPP_PORT, "kcapp-announcer", KCAPP_PROTO);
+const kcapp = require('kcapp-sio-client/kcapp')(KCAPP_HOST, KCAPP_PORT, "kcapp2mqtt", KCAPP_PROTO);
 kcapp.connect(() => {
     kcapp.on('new_match', (data) => {
         const match = data.match;
         let payload = { match_type_id: match.match_type.id, match_mode_id: match.match_mode.id };
         publish(`kcapp/matches/${match.id}/events/match_started`, payload);
-        
+
         kcapp.connectLegNamespace(match.current_leg_id, (legNs) => {
             let payload = { leg_type_id: legNs.leg.leg_type.id, starting_score: legNs.leg.starting_score };
             publish(`kcapp/matches/${match.id}/legs/${legNs.id}/events/leg_started`, payload);
 
             legNs.on('leg_finished', (data) => {
                 const topic = `kcapp/matches/${match.id}/legs/${data.leg.id}/events/leg_finished`;
-                
+
                 const winnerId = data.leg.winner_player_id;
                 const winnerColor = getPlayerColor(legNs.players, winnerId);
                 const payload = { winner_id: winnerId, throw: _.pick(data.throw, ['first_dart', 'second_dart', 'third_dart']), player_color: winnerColor };
@@ -71,10 +71,13 @@ kcapp.connect(() => {
                     const topic = `kcapp/matches/${data.match.id}/events/match_finished`;
                     const payload = { winner_id: data.match.winner_id, player_color: winnerColor};
                     publish(topic, payload);
-                }
 
-                // Disconnect from the namespace
-                legNs.socket.disconnect();
+                    // Disconnect from all the namespaces belonging to this match
+                    // TODO There must be a better way to do this ...
+                    data.match.legs.forEach(leg => {
+                        legNs.socket.io.nsps[`/legs/${leg.id}`].disconnect();
+                    });
+                }
             });
 
             legNs.on('score_update', (data) => {
